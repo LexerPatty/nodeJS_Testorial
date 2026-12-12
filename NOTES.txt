@@ -1,0 +1,20 @@
+What is Server side and client side scripting.
+=======================================
+Client-Side Scripting:
+Location: Runs on the client's computer within the web browser.
+Purpose: Handles the user interface and immediate interactions on the browser.
+Limitations: It cannot directly access server-side resources like databases or the server's file system 
+[HTML , CSS , JS ]
+
+Server-Side Scripting (e.g., Node.js):
+Location: Runs on the server (0:47-1:15).
+Purpose: Enables tasks that require backend capabilities, such as interacting with databases, managing the server's file system, and processing data before sending it to the client .
+Node.js Role: Node.js acts as a runtime environment that allows you to execute JavaScript on the server, bridging the gap between client-side and server-side programming 
+[PYTHON , JAVA , PHP , NODE JS ]
+
+===========================================================
+
+Where we use node JS.
+• How NodeJS use JS.
+• What we exactly do with Node JS.
+• Why we need APIs
