@@ -11,7 +11,7 @@ const personSchema = new mongoose.Schema({
     },
     work :{
         type: String,
-        enum :['chef', 'waiter', 'Manager', 'Cleaner'],
+        enum :['chef', 'waiter', 'manager', 'cleaner'],
         required: true 
     },
     mobile :{
