@@ -1,0 +1,340 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Person Management - CRUD</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Person Management System</h1>
+
+        <!-- Add Person Section -->
+        <section class="form-section">
+
+            <h2>Add New Person</h2>
+
+            <form id="personForm">
+
+                <input type="text" name="name" placeholder="Enter Name" required>
+
+                <input type="number" name="age" placeholder="Enter Age" required>
+
+                <select name="work" required>
+                    <option value="">Select Work</option>
+                    <option value="chef">Chef</option>
+                    <option value="waiter">Waiter</option>
+                    <option value="manager">Manager</option>
+                    <option value="cleaner">Cleaner</option>
+                </select>
+
+                <input type="text" name="mobile" placeholder="Enter Mobile" required>
+
+                <input type="email" name="email" placeholder="Enter Email" required>
+
+                <input type="text" name="address" placeholder="Enter Address">
+
+                <input type="number" name="salary" placeholder="Enter Salary" required>
+
+                <button type="submit">Add Person</button>
+
+            </form>
+
+        </section>
+
+
+        <!-- Display All Persons -->
+        <section class="table-section">
+
+            <h2>All Persons</h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>Work</th>
+                        <th>Mobile</th>
+                        <th>Email</th>
+                        <th>Address</th>
+                        <th>Salary</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <% if (persons && persons.length > 0) { %>
+
+                        <% persons.forEach(person => { %>
+
+                            <tr id="row-<%= person._id %>">
+
+                                <td>
+                                    <input class="edit-field" data-field="name"
+                                        value="<%= person.name %>" disabled>
+                                </td>
+
+                                <td>
+                                    <input class="edit-field" data-field="age"
+                                        type="number" value="<%= person.age %>" disabled>
+                                </td>
+
+                                <td>
+                                    <select class="edit-field" data-field="work" disabled>
+                                        <option value="chef" <%= person.work === 'chef' ? 'selected' : '' %>>Chef</option>
+                                        <option value="waiter" <%= person.work === 'waiter' ? 'selected' : '' %>>Waiter</option>
+                                        <option value="manager" <%= person.work === 'manager' ? 'selected' : '' %>>Manager</option>
+                                        <option value="cleaner" <%= person.work === 'cleaner' ? 'selected' : '' %>>Cleaner</option>
+                                    </select>
+                                </td>
+
+                                <td>
+                                    <input class="edit-field" data-field="mobile"
+                                        value="<%= person.mobile %>" disabled>
+                                </td>
+
+                                <td>
+                                    <input class="edit-field" data-field="email"
+                                        type="email" value="<%= person.email %>" disabled>
+                                </td>
+
+                                <td>
+                                    <input class="edit-field" data-field="address"
+                                        value="<%= person.address || '' %>" disabled>
+                                </td>
+
+                                <td>
+                                    <input class="edit-field" data-field="salary"
+                                        type="number" value="<%= person.salary %>" disabled>
+                                </td>
+
+                                <td class="actions">
+
+                                    <button type="button"
+                                        class="edit-btn"
+                                        onclick="editPerson('<%= person._id %>')">
+                                        Edit
+                                    </button>
+
+                                    <button type="button"
+                                        class="save-btn"
+                                        onclick="updatePerson('<%= person._id %>')"
+                                        style="display:none;">
+                                        Save
+                                    </button>
+
+                                    <button type="button"
+                                        class="cancel-btn"
+                                        onclick="cancelEdit('<%= person._id %>')"
+                                        style="display:none;">
+                                        Cancel
+                                    </button>
+
+                                    <button type="button"
+                                        class="delete-btn"
+                                        onclick="deletePerson('<%= person._id %>')">
+                                        Delete
+                                    </button>
+
+                                </td>
+
+                            </tr>
+
+                        <% }); %>
+
+                    <% } else { %>
+
+                        <tr>
+                            <td colspan="8">No persons found.</td>
+                        </tr>
+
+                    <% } %>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </div>
+
+
+    <!-- JavaScript -->
+    <script>
+
+        // CREATE PERSON
+        document.getElementById('personForm').addEventListener('submit', async function(e) {
+
+            e.preventDefault();
+
+            const formData = new FormData(this);
+
+            const personData = Object.fromEntries(formData.entries());
+
+            personData.age = Number(personData.age);
+            personData.salary = Number(personData.salary);
+
+            try {
+
+                const response = await fetch('/person/post_person', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(personData)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+
+                    alert('Person added successfully!');
+
+                    window.location.reload();
+
+                } else {
+
+                    alert(result.message || 'Unable to add person.');
+
+                }
+
+            } catch (error) {
+
+                console.error(error);
+                alert('Something went wrong while adding the person.');
+
+            }
+
+        });
+
+
+        // ENABLE EDIT MODE
+        function editPerson(id) {
+
+            const row = document.getElementById('row-' + id);
+
+            row.querySelectorAll('.edit-field').forEach(input => {
+                input.disabled = false;
+            });
+
+            row.querySelector('.edit-btn').style.display = 'none';
+            row.querySelector('.save-btn').style.display = 'inline-block';
+            row.querySelector('.cancel-btn').style.display = 'inline-block';
+
+        }
+
+
+        // UPDATE PERSON
+        async function updatePerson(id) {
+
+            const row = document.getElementById('row-' + id);
+
+            const personData = {};
+
+            row.querySelectorAll('.edit-field').forEach(input => {
+
+                personData[input.dataset.field] = input.value;
+
+            });
+
+            personData.age = Number(personData.age);
+            personData.salary = Number(personData.salary);
+
+            try {
+
+                const response = await fetch('/person/' + id, {
+
+                    method: 'PUT',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify(personData)
+
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+
+                    alert('Person updated successfully!');
+
+                    window.location.reload();
+
+                } else {
+
+                    alert(result.error || 'Unable to update person.');
+
+                }
+
+            } catch (error) {
+
+                console.error(error);
+                alert('Something went wrong while updating the person.');
+
+            }
+
+        }
+
+
+        // CANCEL EDIT
+        function cancelEdit(id) {
+
+            window.location.reload();
+
+        }
+
+
+        // DELETE PERSON
+        async function deletePerson(id) {
+
+            const confirmDelete = confirm('Are you sure you want to delete this person?');
+
+            if (!confirmDelete) {
+                return;
+            }
+
+            try {
+
+                const response = await fetch('/person/' + id, {
+
+                    method: 'DELETE'
+
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+
+                    alert('Person deleted successfully!');
+
+                    window.location.reload();
+
+                } else {
+
+                    alert(result.error || 'Unable to delete person.');
+
+                }
+
+            } catch (error) {
+
+                console.error(error);
+                alert('Something went wrong while deleting the person.');
+
+            }
+
+        }
+
+    </script>
+
+</body>
+</html>

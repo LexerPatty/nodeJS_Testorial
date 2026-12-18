@@ -5,6 +5,15 @@ const router = express.Router();
 import personModel from '../models/person.js';
 
 
+router.get('/dashboard', async (req, res) => {
+    try {
+        const persons = await personModel.find();
+        res.render('crud', { persons });
+    } catch (error) {
+        res.status(500).send(error.message);
+    }
+});
+
 
 router.post("/post_person", async (req, res) => {
     const data = req.body;

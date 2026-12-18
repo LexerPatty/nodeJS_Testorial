@@ -10,7 +10,17 @@ import db from './db.js';
 import personRoutes from './routes/personRoutes.js';
 
 
+
+// EJS Configuration
+app.set('view engine', 'ejs');
+
+
 app.use (bodyParser.json());
+app.use(express.urlencoded({ extended: true }));
+
+
+// Static CSS and JS files
+app.use(express.static('public'));
 
 
 
@@ -68,7 +78,6 @@ app.get("/", (req, res) => {
 //     res.status(500).json({ error: 'Internal server error' });
 // }
 // });
-
 
 
 
